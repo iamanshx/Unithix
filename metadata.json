@@ -1,0 +1,8 @@
+{
+  "name": "UNITHIX — Campus & Youth Marketing Network",
+  "description": "From campus activations and meme marketing to creators, outdoor advertising, and experiential campaigns, UNITHIX helps brands plan, coordinate, and execute campaigns that connect with their audiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

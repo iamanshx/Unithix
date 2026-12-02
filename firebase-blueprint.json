@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "CampaignInquiry": {
+      "title": "CampaignInquiry",
+      "description": "A campaign briefing inquiry submitted by a brand marketing team.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the brand marketing representative",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Work email of the brand contact",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "description": "Company, startup, or brand name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "campaignType": {
+          "type": "string",
+          "description": "Type of campus campaign requested",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "targetRegion": {
+          "type": "string",
+          "description": "Campuses, cities, or geographic focus for the takeover",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "brief": {
+          "type": "string",
+          "description": "Campaign objectives, brief, notes, and targets",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "ISO timestamp or server creation time string"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current processing status of the inquiry",
+          "enum": ["new", "reviewed", "contacted", "archived"]
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "company",
+        "campaignType",
+        "targetRegion",
+        "brief",
+        "submittedAt",
+        "status"
+      ]
+    },
+    "CallBooking": {
+      "title": "CallBooking",
+      "description": "A scheduled 20-minute campus briefing call request.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the brand marketing representative",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Work email of the brand contact",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "description": "Company, startup, or brand name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "preferredTime": {
+          "type": "string",
+          "description": "Preferred time window for the call",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "context": {
+          "type": "string",
+          "description": "Brief context or campuses in mind",
+          "maxLength": 3000
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of when booking was created"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current processing status of the booking",
+          "enum": ["new", "scheduled", "completed", "cancelled"]
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "company",
+        "preferredTime",
+        "context",
+        "createdAt",
+        "status"
+      ]
+    }
+  },
+  "firestore": {
+    "/campaign_inquiries/{inquiryId}": {
+      "schema": "CampaignInquiry",
+      "description": "Inbound brand campaign inquiries from the UNITHIX booking interface."
+    },
+    "/call_bookings/{bookingId}": {
+      "schema": "CallBooking",
+      "description": "Inbound 20-minute campus briefing bookings from the UNITHIX booking interface."
+    }
+  }
+}

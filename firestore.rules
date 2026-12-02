@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny all resources by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isAdmin() {
+      return request.auth != null && 
+        request.auth.token.email == 'iamanshx9@gmail.com' && 
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['name', 'email', 'company', 'campaignType', 'submittedAt', 'status']) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+      data.company is string && data.company.size() >= 1 && data.company.size() <= 100 &&
+      data.campaignType is string && data.campaignType.size() >= 1 && data.campaignType.size() <= 100 &&
+      data.submittedAt is string && data.submittedAt.size() <= 100 &&
+      data.status == 'new' &&
+      // Optional/Flexible fields validation
+      (!('phone' in data) || (data.phone is string && data.phone.size() <= 50)) &&
+      (!('website' in data) || (data.website is string && data.website.size() <= 200)) &&
+      (!('targetCity' in data) || (data.targetCity is string && data.targetCity.size() <= 200)) &&
+      (!('targetRegion' in data) || (data.targetRegion is string && data.targetRegion.size() <= 200)) &&
+      (!('targetAudience' in data) || (data.targetAudience is string && data.targetAudience.size() <= 500)) &&
+      (!('objectives' in data) || (data.objectives is string && data.objectives.size() <= 1000)) &&
+      (!('campaignDates' in data) || (data.campaignDates is string && data.campaignDates.size() <= 100)) &&
+      (!('budget' in data) || (data.budget is string && data.budget.size() <= 100)) &&
+      (!('requirements' in data) || (data.requirements is string && data.requirements.size() <= 5000)) &&
+      (!('brief' in data) || (data.brief is string && data.brief.size() <= 5000)) &&
+      (!('fileName' in data) || (data.fileName is string && data.fileName.size() <= 200)) &&
+      (!('fileData' in data) || (data.fileData is string && data.fileData.size() <= 100000));
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'name', 'email', 'company', 'preferredTime', 'context', 'createdAt', 'status'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'email', 'company', 'preferredTime', 'context', 'createdAt', 'status'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+      data.company is string && data.company.size() >= 1 && data.company.size() <= 100 &&
+      data.preferredTime is string && data.preferredTime.size() >= 1 && data.preferredTime.size() <= 100 &&
+      data.context is string && data.context.size() <= 3000 &&
+      data.createdAt is string && data.createdAt.size() <= 100 &&
+      data.status == 'new';
+    }
+
+    // Connection test document
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // Campaign Inquiries Collection
+    // Public creation allowed with strict payload validation and anti-spam constraints.
+    // Read and update restricted to verified administrative account to prevent PII exposure.
+    match /campaign_inquiries/{inquiryId} {
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming());
+      allow read, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Call Bookings Collection
+    // Public creation allowed with strict payload validation.
+    // Read and update restricted to verified administrative account to prevent PII exposure.
+    match /call_bookings/{bookingId} {
+      allow create: if isValidId(bookingId) && isValidBooking(incoming());
+      allow read, update: if isAdmin();
+      allow delete: if false;
+    }
+  }
+}
